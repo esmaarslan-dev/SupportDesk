@@ -48,6 +48,7 @@ public class TicketManager
             {
                 Ticket ticket = _queues[priority].Dequeue();
                 ticket.Status = TicketStatus.Resolved;
+                ticket.ResolvedAt = DateTime.Now;
                 _processed.Push(ticket);
                 return ticket;
             }
@@ -67,8 +68,44 @@ public class TicketManager
 
         Ticket ticket = _processed.Pop();
         ticket.Status = TicketStatus.Open;
+        ticket.ResolvedAt = null;
         _queues[ticket.Priority].Enqueue(ticket);
         return ticket;
+    }
+
+    // İşlenmiş taleplerin bekleme sürelerini döndürür.
+    private List<TimeSpan> GetWaitTimes()
+    {
+        List<TimeSpan> times = new();
+
+        foreach (Ticket ticket in _processed)
+        {
+            if (ticket.ResolvedAt is not null)
+            {
+                times.Add(ticket.ResolvedAt.Value - ticket.CreatedAt);
+            }
+        }
+
+        return times;
+    }
+
+    // İstatislikleri tek pakette döndürür.
+    public (int Waiting, int Processed, TimeSpan Average, TimeSpan Longest) GetStatistics()
+    {
+        List<TimeSpan> times = GetWaitTimes();
+
+        int waiting = GetWaitingTickets().Count;
+        int processed = _processed.Count;
+
+        if (times.Count == 0)
+        {
+            return (waiting, processed, TimeSpan.Zero, TimeSpan.Zero);
+        }
+
+        TimeSpan average = TimeSpan.FromTicks((long)times.Average(t => t.Ticks));
+        TimeSpan longest = times.Max();
+
+        return (waiting, processed, average, longest);
     }
     
 

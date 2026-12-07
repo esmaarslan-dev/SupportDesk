@@ -32,6 +32,9 @@ class Program
                 case "4":
                     UndoLast();
                     break;
+                case "5":
+                    ShowStatistics();
+                    break;
                 case "0":
                     running = false;
                     Console.WriteLine("Görüşmek üzere!");
@@ -54,6 +57,18 @@ class Program
             Console.WriteLine($"↩️ Talep #{ticket.Id} geri alındı ve kuyruğa eklendi: {ticket.CustomerName} - {ticket.Subject} ");
         }
 
+        static void ShowStatistics()
+        {
+            var stats = manager.GetStatistics();
+
+            Console.WriteLine();
+            Console.WriteLine("=== İstatistikler ===");
+            Console.WriteLine($"Bekleyen talep     :  {stats.Waiting}");
+            Console.WriteLine($"İşlenen talep      :  {stats.Processed}");
+            Console.WriteLine($"Ortalama bekleme   :  {stats.Average:hh\\:mm\\:ss}");
+            Console.WriteLine($"En uzun bekleme    :  {stats.Longest:hh\\:mm\\:ss}");
+        }
+
     }
 
     static void ShowMenu()
@@ -64,6 +79,7 @@ class Program
         Console.WriteLine("2 - Bekleyen talepleri listele");
         Console.WriteLine("3 - Sıradaki telebi işle");
         Console.WriteLine("4 - Son işlemi geri al");
+        Console.WriteLine("5 - İstatislikler");
         Console.WriteLine("0 - Çıkış");
         Console.WriteLine("Seçiminiz: ");
     }
