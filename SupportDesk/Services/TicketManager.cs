@@ -1,4 +1,6 @@
 ﻿using SupportDesk.Models;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 
 namespace SupportDesk.Services;
 
@@ -29,7 +31,7 @@ public class TicketManager
             Id = _nextId,
             CustomerName = customerName,
             Subject = subject,
-            Priority = priority
+            Priority = priority,
         };
 
         _queues[priority].Enqueue(ticket);
@@ -46,12 +48,30 @@ public class TicketManager
             {
                 Ticket ticket = _queues[priority].Dequeue();
                 ticket.Status = TicketStatus.Resolved;
+                _processed.Push(ticket);
                 return ticket;
             }
         }
 
         return null;
     }
+
+
+        // Son işlenen talebi geri kuyruğa koyar. Geri alınacak talep yoksa null döner.
+        public Ticket? UndoLast()
+    {
+        if (_processed.Count == 0)
+        {
+            return null;
+        }
+
+        Ticket ticket = _processed.Pop();
+        ticket.Status = TicketStatus.Open;
+        _queues[ticket.Priority].Enqueue(ticket);
+        return ticket;
+    }
+    
+
 
     // Bekleyen tüm talepleri işlenme sırasıyla döndürür.
     public List<Ticket> GetWaitingTickets()

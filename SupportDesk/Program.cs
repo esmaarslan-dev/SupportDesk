@@ -29,6 +29,9 @@ class Program
                 case "3":
                     ProcessNext();
                     break;
+                case "4":
+                    UndoLast();
+                    break;
                 case "0":
                     running = false;
                     Console.WriteLine("Görüşmek üzere!");
@@ -37,6 +40,18 @@ class Program
                     Console.WriteLine("Geçersiz seçim, tekrar deneyin.");
                     break;
             }
+        }
+
+        static void UndoLast()
+        {
+            Ticket? ticket = manager.UndoLast();
+
+            if (ticket is null)
+            {
+                Console.WriteLine("Geri alınacak işlem yok.");
+                return;
+            }
+            Console.WriteLine($"↩️ Talep #{ticket.Id} geri alındı ve kuyruğa eklendi: {ticket.CustomerName} - {ticket.Subject} ");
         }
 
     }
@@ -48,6 +63,7 @@ class Program
         Console.WriteLine("1 - Talep Ekle");
         Console.WriteLine("2 - Bekleyen talepleri listele");
         Console.WriteLine("3 - Sıradaki telebi işle");
+        Console.WriteLine("4 - Son işlemi geri al");
         Console.WriteLine("0 - Çıkış");
         Console.WriteLine("Seçiminiz: ");
     }
