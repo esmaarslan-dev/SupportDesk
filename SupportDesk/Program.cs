@@ -6,7 +6,7 @@ namespace SupportDesk;
 
 class Program
 {
-    static readonly TicketManager manager = new();
+    static readonly TicketManager manager = new(new TicketStorage(Path.Combine(AppContext.BaseDirectory, "tickets.json")));
 
     static void Main(string[] args)
     {
@@ -160,7 +160,7 @@ class Program
         TicketPriority.Low => "Düşük",
         _ => "?"
     };
-        
-    
+
+
 
 }
